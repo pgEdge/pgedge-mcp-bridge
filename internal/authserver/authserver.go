@@ -50,7 +50,7 @@ func New(cfg *config.OAuthServerConfig, logger *logging.Logger) (*Server, error)
 	var keyFile string
 	var keyID string
 	var generateKey bool
-	algorithm := "RS256"
+	algorithm := config.DefaultOAuthSigningAlgorithm
 
 	if cfg.Signing != nil {
 		keyFile = cfg.Signing.KeyFile
@@ -64,6 +64,9 @@ func New(cfg *config.OAuthServerConfig, logger *logging.Logger) (*Server, error)
 	tokenIssuer, err := NewTokenIssuer(cfg.Issuer, algorithm, keyFile, keyID, generateKey)
 	if err != nil {
 		return nil, fmt.Errorf("creating token issuer: %w", err)
+	}
+	for _, weakness := range signingWeaknesses(tokenIssuer.algorithm, tokenIssuer.publicKey) {
+		logger.Warn("weak JWT signing configuration", "detail", weakness)
 	}
 
 	// Build metadata

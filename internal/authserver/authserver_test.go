@@ -29,11 +29,13 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/go-jose/go-jose/v4"
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/pgEdge/pgedge-mcp-bridge/internal/config"
@@ -622,7 +624,7 @@ func TestFullAuthorizationCodeFlow(t *testing.T) {
 		t.Fatalf("failed to create authorize handler: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -792,7 +794,7 @@ func TestServer_New_BuiltinMode(t *testing.T) {
 		RefreshTokenLifetime: 24 * time.Hour,
 		AuthCodeLifetime:     10 * time.Minute,
 		Signing: &config.SigningConfig{
-			Algorithm:   "RS256",
+			Algorithm:   "ES384",
 			GenerateKey: true,
 		},
 		BuiltIn: &config.BuiltInAuthConfig{
@@ -860,7 +862,7 @@ func TestServer_New_FederatedMode(t *testing.T) {
 		RefreshTokenLifetime: 24 * time.Hour,
 		AuthCodeLifetime:     10 * time.Minute,
 		Signing: &config.SigningConfig{
-			Algorithm:   "RS256",
+			Algorithm:   "ES384",
 			GenerateKey: true,
 		},
 		Federated: &config.FederatedAuthConfig{
@@ -905,7 +907,7 @@ func TestServer_New_FederatedMode_MissingConfig(t *testing.T) {
 		Issuer:  "https://mcp.example.com",
 		Mode:    "federated",
 		Signing: &config.SigningConfig{
-			Algorithm:   "RS256",
+			Algorithm:   "ES384",
 			GenerateKey: true,
 		},
 		// Missing Federated config
@@ -925,7 +927,7 @@ func TestServer_New_FederatedMode_MissingSecret(t *testing.T) {
 		Issuer:  "https://mcp.example.com",
 		Mode:    "federated",
 		Signing: &config.SigningConfig{
-			Algorithm:   "RS256",
+			Algorithm:   "ES384",
 			GenerateKey: true,
 		},
 		Federated: &config.FederatedAuthConfig{
@@ -1263,7 +1265,7 @@ func TestTokenHandler_ClientSecretValidation(t *testing.T) {
 		t.Fatalf("failed to store client: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1447,7 +1449,7 @@ func TestTokenHandler_ServeHTTP_MethodNotAllowed(t *testing.T) {
 	storage := NewMemoryStorage(time.Minute)
 	defer storage.Close()
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1468,7 +1470,7 @@ func TestTokenHandler_ServeHTTP_UnsupportedGrantType(t *testing.T) {
 	storage := NewMemoryStorage(time.Minute)
 	defer storage.Close()
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1499,7 +1501,7 @@ func TestTokenHandler_HandleAuthorizationCode_MissingParams(t *testing.T) {
 	storage := NewMemoryStorage(time.Minute)
 	defer storage.Close()
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1587,7 +1589,7 @@ func TestTokenHandler_HandleAuthorizationCode_CodeNotFound(t *testing.T) {
 	storage := NewMemoryStorage(time.Minute)
 	defer storage.Close()
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1642,7 +1644,7 @@ func TestTokenHandler_HandleAuthorizationCode_ClientIDMismatch(t *testing.T) {
 		t.Fatalf("failed to store auth code: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1697,7 +1699,7 @@ func TestTokenHandler_HandleAuthorizationCode_RedirectURIMismatch(t *testing.T) 
 		t.Fatalf("failed to store auth code: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1753,7 +1755,7 @@ func TestTokenHandler_HandleAuthorizationCode_PKCEFailure(t *testing.T) {
 		t.Fatalf("failed to store auth code: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1809,7 +1811,7 @@ func TestTokenHandler_HandleAuthorizationCode_HappyPath(t *testing.T) {
 		t.Fatalf("failed to store auth code: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1880,7 +1882,7 @@ func TestTokenHandler_HandleRefreshToken_MissingParams(t *testing.T) {
 	storage := NewMemoryStorage(time.Minute)
 	defer storage.Close()
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1930,7 +1932,7 @@ func TestTokenHandler_HandleRefreshToken_TokenNotFound(t *testing.T) {
 	storage := NewMemoryStorage(time.Minute)
 	defer storage.Close()
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -1976,7 +1978,7 @@ func TestTokenHandler_HandleRefreshToken_ClientIDMismatch(t *testing.T) {
 		t.Fatalf("failed to store refresh token: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -2022,7 +2024,7 @@ func TestTokenHandler_HandleRefreshToken_HappyPath(t *testing.T) {
 		t.Fatalf("failed to store refresh token: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -2086,7 +2088,7 @@ func TestTokenHandler_ValidateClientAuth(t *testing.T) {
 		t.Fatalf("failed to store client: %v", err)
 	}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}
@@ -2342,7 +2344,7 @@ func newTestServer(t *testing.T) *Server {
 		AuthCodeLifetime:         10 * time.Minute,
 		AllowDynamicRegistration: true,
 		Signing: &config.SigningConfig{
-			Algorithm:   "RS256",
+			Algorithm:   "ES384",
 			GenerateKey: true,
 		},
 		BuiltIn: &config.BuiltInAuthConfig{
@@ -2845,6 +2847,61 @@ func TestGenerateKeyPair_Algorithms(t *testing.T) {
 			}
 			if token == "" {
 				t.Error("expected non-empty token")
+			}
+
+			// Generated RSA keys meet the size guidance whatever the
+			// algorithm,
+			weaknesses := signingWeaknesses(issuer.algorithm, issuer.publicKey)
+			// so only the SHA-256 algorithms are reported (and ES256,
+			// which requires P-256, for its curve too).
+			wantCount := map[string]int{"RS256": 1, "ES256": 2}[tt.alg]
+			if len(weaknesses) != wantCount {
+				t.Errorf("unexpected weaknesses for generated %s key: %v", tt.alg, weaknesses)
+			}
+		})
+	}
+}
+
+func TestSigningWeaknesses(t *testing.T) {
+	rsaKey := func(bits uint) *rsa.PublicKey {
+		return &rsa.PublicKey{N: new(big.Int).Lsh(big.NewInt(1), bits-1), E: 65537}
+	}
+
+	tests := []struct {
+		name string
+		alg  jose.SignatureAlgorithm
+		key  interface{}
+		want []string
+	}{
+		{"RS384 with 3072-bit key", jose.RS384, rsaKey(3072), nil},
+		{"RS512 with 4096-bit key", jose.RS512, rsaKey(4096), nil},
+		{"ES384 with P-384", jose.ES384, &ecdsa.PublicKey{Curve: elliptic.P384()}, nil},
+		{"ES512 with P-521", jose.ES512, &ecdsa.PublicKey{Curve: elliptic.P521()}, nil},
+		{"RS256 with 3072-bit key", jose.RS256, rsaKey(3072), []string{
+			"RS256 uses SHA-256; RS384 or ES384 or stronger is recommended",
+		}},
+		{"RS384 with 2048-bit key", jose.RS384, rsaKey(2048), []string{
+			"RSA key is 2048 bits; 3072 bits or more is recommended",
+		}},
+		{"RS256 with 2048-bit key", jose.RS256, rsaKey(2048), []string{
+			"RS256 uses SHA-256; RS384 or ES384 or stronger is recommended",
+			"RSA key is 2048 bits; 3072 bits or more is recommended",
+		}},
+		{"ES256 with P-256", jose.ES256, &ecdsa.PublicKey{Curve: elliptic.P256()}, []string{
+			"ES256 uses SHA-256; RS384 or ES384 or stronger is recommended",
+			"ECDSA key uses P-256; P-384 or stronger is recommended",
+		}},
+		{"ES384 with P-256", jose.ES384, &ecdsa.PublicKey{Curve: elliptic.P256()}, []string{
+			"ECDSA key uses P-256; P-384 or stronger is recommended",
+		}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := signingWeaknesses(tt.alg, tt.key)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("signingWeaknesses(%s) = %q, want %q", tt.alg, got, tt.want)
 			}
 		})
 	}
@@ -5318,7 +5375,7 @@ func TestTokenHandler_IssueTokens_StoreFailure(t *testing.T) {
 
 	failStorage := &failingRefreshTokenStorage{Storage: realStorage}
 
-	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "RS256", "", "key-1", true)
+	tokenIssuer, err := NewTokenIssuer("https://mcp.example.com", "ES384", "", "key-1", true)
 	if err != nil {
 		t.Fatalf("failed to create token issuer: %v", err)
 	}

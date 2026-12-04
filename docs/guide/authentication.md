@@ -272,7 +272,7 @@ server:
     token_lifetime: 1h
     refresh_token_lifetime: 24h
     signing:
-      algorithm: RS256
+      algorithm: RS384
       key_file: "/etc/pgedge/jwt-private.pem"
     builtin:
       users:
@@ -377,7 +377,7 @@ server:
     mode: federated
     token_lifetime: 1h
     signing:
-      algorithm: RS256
+      algorithm: RS384
       key_file: "/etc/pgedge/jwt-private.pem"
     federated:
       upstream_issuer: "https://accounts.google.com"
@@ -433,7 +433,7 @@ For development only, you can use `generate_key: true` to create ephemeral keys:
 
 ```yaml
 signing:
-  algorithm: RS256
+  algorithm: RS384
   generate_key: true  # WARNING: Keys lost on restart
 ```
 
