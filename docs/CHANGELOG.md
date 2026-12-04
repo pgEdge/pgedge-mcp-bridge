@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Security**: The built-in OAuth server now signs JWTs with `RS384` by default rather than `RS256`, and generated RSA signing keys are at least 3072 bits for every RSA algorithm, in line with NSA guidance of SHA-384, RSA-3072 and P-384 or stronger. `RS256` and `ES256`, and RSA keys smaller than 3072 bits or ECDSA keys on curves smaller than P-384, are still accepted so that existing configurations keep working, but each is now logged as a warning at startup ([#12](https://github.com/pgEdge/pgedge-mcp-bridge/issues/12))
+
 ### Fixed
 
 - **Security**: Builds now require Go 1.26.10, which adds eight compromised eMudhra intermediate CAs to the `crypto/x509` denylist (CVE-2026-111943)

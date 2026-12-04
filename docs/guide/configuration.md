@@ -515,7 +515,7 @@ server:
     token_lifetime: 1h
     refresh_token_lifetime: 24h
     signing:
-      algorithm: RS256
+      algorithm: RS384
       key_file: "/etc/pgedge/jwt-private.pem"
     builtin:
       users:
@@ -535,7 +535,7 @@ JWT signing configuration:
 
 | Field | Description |
 |-------|-------------|
-| `algorithm` | Signing algorithm: `RS256` or `ES256` |
+| `algorithm` | Signing algorithm: `RS384` (default), `ES384`, `RS512` or `ES512`; `RS256` and `ES256` are still accepted, but logged as weak at startup |
 | `key_file` | Path to private key file (PEM format) |
 | `key_id` | Optional key ID for JWKS |
 | `generate_key` | Generate ephemeral key (dev mode only) |
@@ -583,7 +583,7 @@ server:
     mode: federated
     token_lifetime: 1h
     signing:
-      algorithm: RS256
+      algorithm: RS384
       key_file: "/etc/pgedge/jwt-private.pem"
     federated:
       upstream_issuer: "https://accounts.google.com"
@@ -689,7 +689,7 @@ server:
     token_lifetime: 1h
     refresh_token_lifetime: 24h
     signing:
-      algorithm: RS256
+      algorithm: RS384
       key_file: "/etc/pgedge/jwt-private.pem"
     builtin:
       users:

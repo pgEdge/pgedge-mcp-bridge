@@ -159,16 +159,50 @@ func (ti *TokenIssuer) JWKS() *jose.JSONWebKeySet {
 	}
 }
 
+// Minimum key sizes for JWT signing, following the NSA guidance of
+// RSA-3072 or larger, P-384, and SHA-384 or larger wherever classical
+// algorithms are still used.
+const (
+	minRSAKeyBits = 3072
+	minECKeyBits  = 384
+)
+
+// signingWeaknesses describes each way in which a signing algorithm and its
+// key fall short of that guidance. An empty result means none were found.
+// Weak configurations are still accepted, so that existing deployments keep
+// working; the caller is expected to log a warning for each entry.
+func signingWeaknesses(alg jose.SignatureAlgorithm, publicKey interface{}) []string {
+	var weaknesses []string
+
+	if alg == jose.RS256 || alg == jose.ES256 {
+		weaknesses = append(weaknesses, fmt.Sprintf(
+			"%s uses SHA-256; RS384 or ES384 or stronger is recommended", alg))
+	}
+
+	switch k := publicKey.(type) {
+	case *rsa.PublicKey:
+		if bits := k.N.BitLen(); bits < minRSAKeyBits {
+			weaknesses = append(weaknesses, fmt.Sprintf(
+				"RSA key is %d bits; %d bits or more is recommended", bits, minRSAKeyBits))
+		}
+	case *ecdsa.PublicKey:
+		if bits := k.Curve.Params().BitSize; bits < minECKeyBits {
+			weaknesses = append(weaknesses, fmt.Sprintf(
+				"ECDSA key uses %s; P-384 or stronger is recommended", k.Curve.Params().Name))
+		}
+	}
+
+	return weaknesses
+}
+
 // Helper functions
 
 func generateKeyPair(alg jose.SignatureAlgorithm) (privateKey, publicKey interface{}, err error) {
 	switch {
 	case strings.HasPrefix(string(alg), "RS"):
-		// RSA key
-		bits := 2048
-		if alg == jose.RS384 {
-			bits = 3072
-		} else if alg == jose.RS512 {
+		// RSA key: never smaller than minRSAKeyBits, even for RS256
+		bits := minRSAKeyBits
+		if alg == jose.RS512 {
 			bits = 4096
 		}
 		key, err := rsa.GenerateKey(rand.Reader, bits)

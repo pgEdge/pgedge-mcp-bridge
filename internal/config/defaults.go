@@ -44,7 +44,7 @@ const (
 	DefaultOAuthTokenLifetime        = 1 * time.Hour
 	DefaultOAuthRefreshTokenLifetime = 24 * time.Hour
 	DefaultOAuthAuthCodeLifetime     = 10 * time.Minute
-	DefaultOAuthSigningAlgorithm     = "RS256"
+	DefaultOAuthSigningAlgorithm     = "RS384"
 	DefaultOAuthServerMode           = "builtin"
 
 	// Login branding defaults

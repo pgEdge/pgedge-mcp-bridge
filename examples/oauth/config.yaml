@@ -80,7 +80,7 @@ server:
 
     # JWT signing configuration
     signing:
-      algorithm: RS256
+      algorithm: RS384
       key_file: "/etc/pgedge/jwt-private.pem"
       key_id: "key-1"
       # For development only - generates ephemeral key:
@@ -203,7 +203,7 @@ log:
 #     auth_code_lifetime: 10m
 #
 #     signing:
-#       algorithm: RS256
+#       algorithm: RS384
 #       key_file: "/etc/pgedge/jwt-private.pem"
 #       key_id: "key-1"
 #

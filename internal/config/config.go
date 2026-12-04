@@ -179,7 +179,8 @@ type OAuthServerConfig struct {
 
 // SigningConfig for JWT token signing
 type SigningConfig struct {
-	// Algorithm: RS256, ES256, etc.
+	// Algorithm: RS384 (default), ES384, RS512, ES512; RS256 and ES256
+	// are accepted but logged as weak
 	Algorithm string `yaml:"algorithm"`
 
 	// KeyFile path to private key (PEM format)
