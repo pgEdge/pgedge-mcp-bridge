@@ -461,8 +461,8 @@ func TestNewServerTLSConfig(t *testing.T) {
 			t.Errorf("Expected 1 certificate, got %d", len(tlsCfg.Certificates))
 		}
 
-		if tlsCfg.MinVersion != tls.VersionTLS12 {
-			t.Errorf("Expected default min version TLS 1.2, got %d", tlsCfg.MinVersion)
+		if tlsCfg.MinVersion != tls.VersionTLS13 {
+			t.Errorf("Expected default min version TLS 1.3, got %d", tlsCfg.MinVersion)
 		}
 	})
 
@@ -579,8 +579,8 @@ func TestNewClientTLSConfig(t *testing.T) {
 			t.Fatalf("Unexpected error for nil config: %v", err)
 		}
 
-		if tlsCfg.MinVersion != tls.VersionTLS12 {
-			t.Errorf("Expected default min version TLS 1.2, got %d", tlsCfg.MinVersion)
+		if tlsCfg.MinVersion != tls.VersionTLS13 {
+			t.Errorf("Expected default min version TLS 1.3, got %d", tlsCfg.MinVersion)
 		}
 	})
 
@@ -736,8 +736,26 @@ func TestNewClientTLSConfig(t *testing.T) {
 			t.Error("Expected InsecureSkipVerify to be false")
 		}
 
+		if tlsCfg.MinVersion != tls.VersionTLS13 {
+			t.Errorf("Expected default min version TLS 1.3, got %d", tlsCfg.MinVersion)
+		}
+	})
+
+	t.Run("explicit min version 1.2", func(t *testing.T) {
+		tlsCfg, err := NewClientTLSConfig(&config.TLSClientConfig{MinVersion: "1.2"})
+		if err != nil {
+			t.Fatalf("Failed to create client TLS config: %v", err)
+		}
+
 		if tlsCfg.MinVersion != tls.VersionTLS12 {
 			t.Errorf("Expected min version TLS 1.2, got %d", tlsCfg.MinVersion)
+		}
+	})
+
+	t.Run("invalid min version", func(t *testing.T) {
+		_, err := NewClientTLSConfig(&config.TLSClientConfig{MinVersion: "1.1"})
+		if err == nil {
+			t.Error("Expected error for invalid min version")
 		}
 	})
 }

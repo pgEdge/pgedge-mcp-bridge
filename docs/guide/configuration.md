@@ -368,7 +368,7 @@ server:
     key_file: "/path/to/server.key"
     client_ca: "/path/to/client-ca.crt"
     client_auth: "verify"  # none, request, require, verify
-    min_version: "1.2"
+    min_version: "1.3"  # default; "1.2" is also accepted
     max_version: "1.3"
 ```
 
@@ -382,6 +382,7 @@ client:
     key_file: "/path/to/client.key"
     insecure_skip_verify: false
     server_name: "mcp.example.com"
+    min_version: "1.3"  # default; "1.2" is also accepted
 ```
 
 ## CORS Configuration

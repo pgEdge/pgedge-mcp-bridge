@@ -37,7 +37,7 @@ const (
 	DefaultLogLevel             = "info"
 	DefaultLogFormat            = "text"
 	DefaultLogOutput            = "stderr"
-	DefaultTLSMinVersion        = "1.2"
+	DefaultTLSMinVersion        = "1.3"
 	DefaultCORSMaxAge           = 86400
 
 	// OAuth Server defaults

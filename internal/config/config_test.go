@@ -943,6 +943,34 @@ func TestValidateClient_InvalidTLSConfig_PartialCert(t *testing.T) {
 	}
 }
 
+func TestValidateClient_TLSMinVersion(t *testing.T) {
+	tests := []struct {
+		version string
+		wantErr bool
+	}{
+		{"", false},
+		{"1.2", false},
+		{"1.3", false},
+		{"1.1", true},
+	}
+	for _, tc := range tests {
+		t.Run("min_version="+tc.version, func(t *testing.T) {
+			client := &ClientConfig{
+				URL: "https://mcp.example.com",
+				TLS: &TLSClientConfig{MinVersion: tc.version},
+			}
+			err := validateClient(client)
+			if tc.wantErr {
+				if err == nil || !strings.Contains(err.Error(), "invalid min_version") {
+					t.Errorf("expected invalid min_version error, got: %v", err)
+				}
+			} else if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+		})
+	}
+}
+
 func TestValidateClient_InvalidTLSConfig_PartialKey(t *testing.T) {
 	tmpDir := t.TempDir()
 	keyFile := filepath.Join(tmpDir, "key.pem")
@@ -1682,6 +1710,18 @@ func TestValidateTLS_TableDriven(t *testing.T) {
 			},
 			wantErr:     true,
 			errContains: "invalid min_version",
+		},
+		{
+			name: "min_version greater than max_version",
+			tlsConfig: &TLSConfig{
+				Enabled:    true,
+				CertFile:   certFile,
+				KeyFile:    keyFile,
+				MinVersion: "1.3",
+				MaxVersion: "1.2",
+			},
+			wantErr:     true,
+			errContains: "greater than max_version",
 		},
 		{
 			name: "valid config with TLS 1.3",

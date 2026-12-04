@@ -38,11 +38,18 @@ server:
     enabled: true
     cert_file: "/etc/mcp-bridge/tls/server.crt"
     key_file: "/etc/mcp-bridge/tls/server.key"
-    min_version: "1.2"  # Minimum TLS 1.2 (recommended)
+    min_version: "1.3"  # Minimum TLS 1.3 (default)
     max_version: "1.3"  # Maximum TLS 1.3
 ```
 
 Supported versions: `"1.2"`, `"1.3"`
+
+The bridge requires TLS 1.3 by default in both server and client mode;
+only TLS 1.3 supports hybrid post-quantum key exchange
+(`X25519MLKEM768`). Set `min_version: "1.2"` only when a peer cannot
+negotiate TLS 1.3. The bridge rejects a configuration in which
+`min_version` is greater than `max_version`, so setting
+`max_version: "1.2"` also requires `min_version: "1.2"`.
 
 !!! warning
     TLS 1.0 and 1.1 are deprecated and not allowed in the configuration. Always use TLS 1.2 or higher.
@@ -86,7 +93,7 @@ server:
     key_file: "/etc/mcp-bridge/tls/server.key"
     client_ca: "/etc/mcp-bridge/tls/client-ca.crt"
     client_auth: "verify"
-    min_version: "1.2"
+    min_version: "1.3"
 ```
 
 ## Client Mode TLS
@@ -132,6 +139,17 @@ client:
     server_name: "mcp.example.com"
 ```
 
+### Minimum TLS Version
+
+The client requires TLS 1.3 by default. Lower the minimum version only
+when the upstream server does not yet support TLS 1.3:
+
+```yaml
+client:
+  tls:
+    min_version: "1.2"
+```
+
 ### Skip Certificate Verification
 
 For development environments only:
@@ -158,7 +176,7 @@ openssl req -new -x509 -days 365 -key ca.key -out ca.crt \
   -subj "/CN=MCP Bridge CA"
 
 # Generate server private key
-openssl genrsa -out server.key 2048
+openssl genrsa -out server.key 3072
 
 # Generate server certificate signing request
 openssl req -new -key server.key -out server.csr \
@@ -175,7 +193,7 @@ openssl x509 -req -days 365 -in server.csr \
 
 ```bash
 # Generate client private key
-openssl genrsa -out client.key 2048
+openssl genrsa -out client.key 3072
 
 # Generate client certificate signing request
 openssl req -new -key client.key -out client.csr \
@@ -220,7 +238,7 @@ server:
     enabled: true
     cert_file: "/etc/letsencrypt/live/mcp.example.com/fullchain.pem"
     key_file: "/etc/letsencrypt/live/mcp.example.com/privkey.pem"
-    min_version: "1.2"
+    min_version: "1.3"
 
   auth:
     type: bearer
@@ -246,7 +264,7 @@ server:
     key_file: "/etc/mcp-bridge/tls/server.key"
     client_ca: "/etc/mcp-bridge/tls/client-ca.crt"
     client_auth: "verify"
-    min_version: "1.2"
+    min_version: "1.3"
 
   mcp_server:
     command: "/usr/local/bin/mcp-server"

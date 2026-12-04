@@ -141,6 +141,11 @@ func validateTLS(t *TLSConfig) error {
 	if t.MaxVersion != "" && !validVersions[t.MaxVersion] {
 		return fmt.Errorf("invalid max_version: %s (must be 1.2 or 1.3)", t.MaxVersion)
 	}
+	// min_version defaults to 1.3, so a config that sets only
+	// max_version: "1.2" would otherwise fail every handshake
+	if t.MinVersion != "" && t.MaxVersion != "" && t.MinVersion > t.MaxVersion {
+		return fmt.Errorf("min_version %s is greater than max_version %s", t.MinVersion, t.MaxVersion)
+	}
 
 	return nil
 }
@@ -166,6 +171,10 @@ func validateClientTLS(t *TLSClientConfig) error {
 		if _, err := os.Stat(t.KeyFile); os.IsNotExist(err) {
 			return fmt.Errorf("key_file does not exist: %s", t.KeyFile)
 		}
+	}
+
+	if t.MinVersion != "" && t.MinVersion != "1.2" && t.MinVersion != "1.3" {
+		return fmt.Errorf("invalid min_version: %s (must be 1.2 or 1.3)", t.MinVersion)
 	}
 
 	return nil

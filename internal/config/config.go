@@ -95,6 +95,7 @@ type TLSClientConfig struct {
 	KeyFile            string `yaml:"key_file,omitempty"`
 	InsecureSkipVerify bool   `yaml:"insecure_skip_verify,omitempty"`
 	ServerName         string `yaml:"server_name,omitempty"`
+	MinVersion         string `yaml:"min_version,omitempty"`
 }
 
 // CORSConfig defines CORS settings

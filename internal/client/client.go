@@ -93,13 +93,12 @@ func NewClient(cfg *config.ClientConfig, logger *logging.Logger) (*Client, error
 		}
 	}
 
-	// Create TLS config if configured
+	// Create the TLS config; without a tls block this still applies the
+	// default minimum version (TLS 1.3)
 	var tlsConfig interface{}
-	if cfg.TLS != nil {
-		tlsConfig, err = tls.NewClientTLSConfig(cfg.TLS)
-		if err != nil {
-			return nil, fmt.Errorf("creating TLS config: %w", err)
-		}
+	tlsConfig, err = tls.NewClientTLSConfig(cfg.TLS)
+	if err != nil {
+		return nil, fmt.Errorf("creating TLS config: %w", err)
 	}
 
 	// Create transport

@@ -23,15 +23,27 @@ import (
 // the provided configuration. It supports custom CA certificates, client
 // certificates for mutual TLS, and various TLS options.
 func NewClientTLSConfig(cfg *config.TLSClientConfig) (*tls.Config, error) {
+	// Default to TLS 1.3, the only version that supports hybrid
+	// post-quantum key exchange (X25519MLKEM768)
 	if cfg == nil {
 		// Return a default TLS config if no configuration is provided
 		return &tls.Config{
-			MinVersion: tls.VersionTLS12,
+			MinVersion: tls.VersionTLS13,
 		}, nil
 	}
 
 	tlsConfig := &tls.Config{
-		MinVersion: tls.VersionTLS12,
+		MinVersion: tls.VersionTLS13,
+	}
+
+	// Allow the minimum version to be lowered explicitly, for upstream
+	// servers that do not yet support TLS 1.3
+	if cfg.MinVersion != "" {
+		minVersion, err := ParseTLSVersion(cfg.MinVersion)
+		if err != nil {
+			return nil, fmt.Errorf("parsing min TLS version: %w", err)
+		}
+		tlsConfig.MinVersion = minVersion
 	}
 
 	// Load CA certificate if specified
