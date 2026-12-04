@@ -420,12 +420,12 @@ When enabled, the authorization server exposes these endpoints:
 For production, generate a proper RSA or ECDSA key pair:
 
 ```bash
-# RSA 2048-bit key
-openssl genrsa -out jwt-private.pem 2048
+# RSA 3072-bit key
+openssl genrsa -out jwt-private.pem 3072
 openssl rsa -in jwt-private.pem -pubout -out jwt-public.pem
 
-# ECDSA P-256 key
-openssl ecparam -genkey -name prime256v1 -noout -out jwt-private.pem
+# ECDSA P-384 key
+openssl ecparam -genkey -name secp384r1 -noout -out jwt-private.pem
 openssl ec -in jwt-private.pem -pubout -out jwt-public.pem
 ```
 

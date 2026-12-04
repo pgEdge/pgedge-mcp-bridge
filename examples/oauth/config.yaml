@@ -275,10 +275,10 @@ log:
 # JWT Key Generation:
 #
 # Generate RSA private key for JWT signing:
-#   openssl genrsa -out jwt-private.pem 2048
+#   openssl genrsa -out jwt-private.pem 3072
 #
-# Generate EC private key (ES256):
-#   openssl ecparam -genkey -name prime256v1 -out jwt-private.pem
+# Generate EC private key (ES384):
+#   openssl ecparam -genkey -name secp384r1 -out jwt-private.pem
 #
 # Password Hash Generation:
 #

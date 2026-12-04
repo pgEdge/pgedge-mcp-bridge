@@ -63,8 +63,9 @@ func NewServerTLSConfig(cfg *config.TLSConfig) (*tls.Config, error) {
 		}
 		tlsConfig.MinVersion = minVersion
 	} else {
-		// Default to TLS 1.2 for security
-		tlsConfig.MinVersion = tls.VersionTLS12
+		// Default to TLS 1.3, the only version that supports hybrid
+		// post-quantum key exchange (X25519MLKEM768)
+		tlsConfig.MinVersion = tls.VersionTLS13
 	}
 
 	// Configure maximum TLS version
